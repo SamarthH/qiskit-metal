@@ -1609,6 +1609,9 @@ class QGDSRenderer(QRenderer):
                 path_sub_width[index] / 2,
                 cap_style=style_cap,
                 join_style=style_join)
+            # path_sub_geo[index] = draw.union([path_sub_geo[index].buffer(-path_sub_width[index] / 2,cap_style=style_cap,join_style=style_join, single_sided=True),
+            #     path_sub_geo[index].buffer(path_sub_width[index] / 2,cap_style=style_cap,join_style=style_join, single_sided=True),])
+
             
 
         #  Need to add buffer_size, cap style, and join style to default options
@@ -2452,10 +2455,15 @@ class QGDSRenderer(QRenderer):
         geom = qgeometry_element.geometry  # type: shapely.geometry.base.BaseGeometry
 
         if isinstance(geom, shapely.geometry.Polygon):
+            # print(qgeometry_element)
+            try:
+                datatype = 10 if ('datatype' not in qgeometry_element or np.isnan(qgeometry_element.datatype)) else int(qgeometry_element.datatype)
+            except:
+                raise ValueError(f'Bad element\n{qgeometry_element}')
             exterior_poly = gdspy.Polygon(
                 list(geom.exterior.coords),
                 layer=qgeometry_element.layer,
-                datatype=10,
+                datatype=datatype,
             )
 
             # If polygons have a holes, need to remove it for gdspy.
@@ -2466,7 +2474,7 @@ class QGDSRenderer(QRenderer):
                     all_interiors.append(interior_coords)
                 a_poly_set = gdspy.PolygonSet(all_interiors,
                                               layer=qgeometry_element.layer,
-                                              datatype=10)
+                                              datatype=datatype)
                 # Since there is max_points in boolean, don't need to do this twice.
                 # a_poly_set = a_poly_set.fracture(max_points=max_points)
                 # exterior_poly = exterior_poly.fracture(max_points=max_points)
@@ -2476,7 +2484,7 @@ class QGDSRenderer(QRenderer):
                                        max_points=max_points,
                                        precision=precision,
                                        layer=qgeometry_element.layer,
-                                       datatype=10)
+                                       datatype=datatype)
                 return a_poly
 
             exterior_poly = exterior_poly.fracture(max_points=max_points,
@@ -2489,6 +2497,10 @@ class QGDSRenderer(QRenderer):
             #datatype=0)
 
             #Only fillet, if number is greater than zero.
+            try:
+                datatype = 11 if ('datatype' not in qgeometry_element or np.isnan(qgeometry_element.datatype)) else int(qgeometry_element.datatype)
+            except:
+                raise ValueError(f'Bad element\n{qgeometry_element}')
 
             use_width = self.parse_value(self.options.width_LineString)
 
@@ -2515,13 +2527,13 @@ class QGDSRenderer(QRenderer):
                                                use_width,
                                                layer=qgeometry_element.layer,
                                                max_points=max_points,
-                                               datatype=11)
+                                               datatype=datatype)
                 else:
                     to_return = gdspy.FlexPath(
                         list(geom.coords),
                         use_width,
                         layer=qgeometry_element.layer,
-                        datatype=11,
+                        datatype=datatype,
                         max_points=max_points,
                         corners=corners,
                         bend_radius=qgeometry_element.fillet,

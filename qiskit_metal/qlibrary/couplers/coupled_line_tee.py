@@ -87,7 +87,7 @@ class CoupledLineTee(QComponent):
         """Build the component."""
         p = self.p
 
-        print(p.draw_prime)
+        # print(p.draw_prime)
 
         prime_cpw_length = p.coupling_length * 2
         second_flip = 1

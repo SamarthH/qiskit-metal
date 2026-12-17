@@ -108,6 +108,7 @@ class TransmonPocket(BaseQubit):
         pad_height='90um',
         pocket_width='650um',
         pocket_height='650um',
+        fillet = None,
         # 90 has dipole aligned along the +X axis,
         # while 0 has dipole aligned along the +Y axis
         _default_connection_pads=Dict(
@@ -171,6 +172,11 @@ class TransmonPocket(BaseQubit):
         # rect_jj = draw.rectangle(p.inductor_width, pad_gap)
 
         rect_pk = draw.rectangle(p.pocket_width, p.pocket_height)
+
+        if 'fillet' in self.options and self.options['fillet'] is not None:
+            pad_top = pad_top.buffer(p.fillet).buffer(-p.fillet).buffer(-p.fillet).buffer(p.fillet)
+            pad_bot = pad_bot.buffer(p.fillet).buffer(-p.fillet).buffer(-p.fillet).buffer(p.fillet)
+            rect_pk = rect_pk.buffer(p.fillet).buffer(-p.fillet).buffer(-p.fillet).buffer(p.fillet)
 
         # Rotate and translate all qgeometry as needed.
         # Done with utility functions in Metal 'draw_utility' for easy rotation/translation

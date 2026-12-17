@@ -40,7 +40,7 @@ class Rectangle(QComponent):
     default_options = Dict(width='500um',
                            height='300um',
                            subtract='False',
-                           helper='False')
+                           helper='False',)
     """Default drawing options"""
 
     TOOLTIP = """A single configurable square"""

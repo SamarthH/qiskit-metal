@@ -176,6 +176,11 @@ class TransmonPocket6(BaseQubit):
 
         rect_pk = draw.rectangle(p.pocket_width, p.pocket_height)
 
+        if 'fillet' in self.options and self.options['fillet'] is not None:
+            pad_top = pad_top.buffer(p.fillet).buffer(-p.fillet).buffer(-p.fillet).buffer(p.fillet)
+            pad_bot = pad_bot.buffer(p.fillet).buffer(-p.fillet).buffer(-p.fillet).buffer(p.fillet)
+            rect_pk = rect_pk.buffer(p.fillet).buffer(-p.fillet).buffer(-p.fillet).buffer(p.fillet)
+
         # Rotate and translate all qgeometry as needed.
         # Done with utility functions in Metal 'draw_utility' for easy rotation/translation
         # NOTE: Should modify so rotate/translate accepts qgeometry, would allow for
